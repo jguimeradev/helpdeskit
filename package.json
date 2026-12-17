@@ -1,0 +1,14 @@
+{
+  "name": "helpdeskit",
+  "version": "1.0.0",
+  "description": "Personal IT helpdesk cockpit: tickets, knowledge base, AI troubleshooter and an 'I'm the guy' scoreboard.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  }
+}

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HelpdeskIt</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">⚡</span> HelpdeskIt</div>
+    <nav>
+      <button data-view="dashboard" class="active">🏆 Scoreboard</button>
+      <button data-view="assistant">🤖 Assistant</button>
+      <button data-view="tickets">🎫 Tickets <span id="openBadge" class="pill"></span></button>
+      <button data-view="kb">📚 Knowledge base</button>
+      <button data-view="report">📣 Impact report</button>
+      <button data-view="settings">⚙️ Settings</button>
+    </nav>
+    <div class="ai-status" id="aiStatus"></div>
+  </aside>
+
+  <main>
+    <!-- SCOREBOARD -->
+    <section id="view-dashboard" class="view active">
+      <header class="hero">
+        <div>
+          <p class="eyebrow" id="heroTeam">IT Support</p>
+          <h1 id="heroName">Your scoreboard</h1>
+          <p class="muted" id="heroLevelLine"></p>
+        </div>
+        <div class="level-card">
+          <div class="level-name" id="levelName">Rookie</div>
+          <div class="xpbar"><div id="xpFill"></div></div>
+          <div class="muted small" id="xpText"></div>
+        </div>
+      </header>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Resolved — last 14 days</h3>
+          <div class="bars" id="bars"></div>
+        </div>
+        <div class="card">
+          <h3>What you fix most</h3>
+          <div id="cats"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Badges</h3>
+        <div class="badges" id="badges"></div>
+      </div>
+      <div class="empty-state card" id="emptyState" hidden>
+        <h3>Nothing here yet</h3>
+        <p>Log tickets as you work and this page fills up. Want to see how it looks first?</p>
+        <button class="btn" id="demoBtn">Load demo data</button>
+      </div>
+    </section>
+
+    <!-- ASSISTANT -->
+    <section id="view-assistant" class="view">
+      <h2>AI troubleshooter</h2>
+      <p class="muted">Paste what the user told you. You get triage, likely causes, step-by-step fixes with commands, and a reply you can send. Your own knowledge base articles are used first.</p>
+      <div class="card">
+        <div class="tabs small-tabs">
+          <button class="tab active" data-mode="triage">Triage a ticket</button>
+          <button class="tab" data-mode="ask">Ask anything</button>
+        </div>
+        <form id="aiForm">
+          <div data-only="triage">
+            <div class="row">
+              <input name="title" placeholder="Short title (e.g. Outlook asks for password)">
+              <input name="requester" placeholder="Requester">
+            </div>
+            <textarea name="description" rows="5" placeholder="What did the user say? Error messages, when it started, what changed…"></textarea>
+          </div>
+          <div data-only="ask" hidden>
+            <textarea name="question" rows="4" placeholder="e.g. PowerShell to find which process locks a file on Windows Server"></textarea>
+          </div>
+          <div class="row end">
+            <button type="button" class="btn ghost" id="aiToTicket" hidden>Save as ticket</button>
+            <button class="btn" id="aiGo">Get help ⚡</button>
+          </div>
+        </form>
+      </div>
+      <div id="relatedKb"></div>
+      <div class="card answer" id="aiOut" hidden></div>
+    </section>
+
+    <!-- TICKETS -->
+    <section id="view-tickets" class="view">
+      <div class="row between">
+        <h2>Tickets</h2>
+        <button class="btn" id="newTicket">+ New ticket</button>
+      </div>
+      <div class="row filters">
+        <input id="ticketSearch" placeholder="Search tickets…">
+        <select id="ticketFilter">
+          <option value="active">Open &amp; in progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+      <div id="ticketList" class="list"></div>
+    </section>
+
+    <!-- KB -->
+    <section id="view-kb" class="view">
+      <div class="row between">
+        <h2>Knowledge base</h2>
+        <button class="btn" id="newKb">+ New article</button>
+      </div>
+      <p class="muted">Every fix you write down once saves you (and your team) time forever. Click “Used it” when an article helps; that counts toward hours saved.</p>
+      <input id="kbSearch" placeholder="Search articles…">
+      <div id="kbList" class="list"></div>
+    </section>
+
+    <!-- REPORT -->
+    <section id="view-report" class="view">
+      <h2>Impact report</h2>
+      <p class="muted">A weekly summary of your numbers, ready to send to your manager or post in your team channel. It only uses your real data.</p>
+      <div class="row">
+        <button class="btn" id="genReport">Write with AI ⚡</button>
+        <button class="btn ghost" id="plainReport">Plain version (no AI)</button>
+        <button class="btn ghost" id="copyReport">Copy</button>
+      </div>
+      <div class="card answer" id="reportOut"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <h2>Settings</h2>
+      <form id="settingsForm" class="card">
+        <label>Your name <input name="name" placeholder="e.g. Jordi"></label>
+        <label>Team <input name="team" placeholder="IT Support"></label>
+        <div class="row end"><button class="btn">Save</button></div>
+      </form>
+      <div class="card">
+        <h3>Data</h3>
+        <p class="muted">Everything is stored locally in <code>data/db.json</code>.</p>
+        <div class="row">
+          <a class="btn ghost" href="/api/export">Download backup</a>
+          <button class="btn ghost" id="demoBtn2">Load demo data</button>
+          <button class="btn danger" id="resetBtn">Erase everything</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal (tickets & KB editor) -->
+  <dialog id="modal">
+    <form method="dialog" id="modalForm"></form>
+  </dialog>
+  <div id="toast"></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
